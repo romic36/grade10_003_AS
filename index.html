@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Python Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Educational Teal -->
+    <!-- Application Structure Plan: An interactive, two-column "Concept Explorer" layout. The left column features clickable cards for navigation (e.g., 'Variables', 'Loops'). The right column dynamically displays the selected concept's explanation and a simulated code editor with a 'Run' button. This structure was chosen to transform the static guide into an active learning tool, allowing students to explore concepts non-linearly and see immediate code outputs, which is more engaging and effective for a student audience. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: All Python concepts -> Goal: Inform/Engage -> Viz/Presentation Method: Interactive Code Simulator (HTML/CSS/JS) -> Interaction: User clicks a concept card, content updates. User clicks a 'Run' button, simulated console shows output. -> Justification: Directly reinforces the cause-and-effect nature of coding, making abstract concepts tangible. This is superior to static text for teaching programming. -> Library/Method: Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-fira-code { font-family: 'Fira Code', monospace; }
+        .concept-card { transition: all 0.2s ease-in-out; }
+        .concept-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .concept-card.active { background-color: #0d9488; color: white; }
+        .run-button { transition: background-color 0.2s ease; }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 min-h-screen flex flex-col">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-teal-800">Python Interactive Guide</h1>
+            <p class="text-slate-600 mt-2 max-w-2xl mx-auto">Click on a concept to learn about it, then click 'Run Code' to see the example in action!</p>
+        </header>
+
+        <div class="flex-grow bg-white rounded-xl shadow-lg p-4 sm:p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 h-full">
+                
+                <aside id="concept-nav" class="lg:col-span-1 md:col-span-1 space-y-3">
+                    <h2 class="text-lg font-semibold text-slate-500 px-2 mb-2">Fundamentals</h2>
+                    <button class="concept-card w-full text-left p-3 rounded-lg border border-slate-200" data-concept="variables">Variables & Data Types</button>
+                    <button class="concept-card w-full text-left p-3 rounded-lg border border-slate-200" data-concept="if-else">Control Flow: if/else</button>
+                    <button class="concept-card w-full text-left p-3 rounded-lg border border-slate-200" data-concept="loops">Loops: for/while</button>
+                    <h2 class="text-lg font-semibold text-slate-500 px-2 mb-2 pt-4">Functions</h2>
+                    <button class="concept-card w-full text-left p-3 rounded-lg border border-slate-200" data-concept="define-call">Defining & Calling</button>
+                    <button class="concept-card w-full text-left p-3 rounded-lg border border-slate-200" data-concept="parameters-return">Parameters & Return</button>
+                    <button class="concept-card w-full text-left p-3 rounded-lg border border-slate-200" data-concept="activity">In-Class Activity</button>
+                </aside>
+
+                <main class="lg:col-span-3 md:col-span-2 bg-slate-50 rounded-lg p-6">
+                    <div id="content-display">
+                        <h2 id="concept-title" class="text-2xl font-bold text-teal-700 mb-4"></h2>
+                        <div id="concept-explanation" class="text-slate-700 space-y-4 mb-6"></div>
+                        
+                        <div class="bg-slate-800 rounded-lg p-4 font-fira-code text-sm text-white overflow-x-auto">
+                            <pre><code id="code-block"></code></pre>
+                        </div>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center gap-4">
+                            <button id="run-button" class="run-button w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-lg shadow-md">
+                                ► Run Code
+                            </button>
+                            <div class="w-full bg-black rounded-md p-3 font-fira-code text-sm text-green-400 min-h-[50px] flex items-center">
+                                <span class="text-slate-500 mr-2">&gt;</span>
+                                <span id="output-block"></span>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+        
+        <footer class="text-center mt-8 text-sm text-slate-500">
+            <p>Interactive Student Guide | Built to reinforce Grade 10 Python lessons.</p>
+        </footer>
+    </div>
+
+    <script>
+        const conceptData = {
+            'variables': {
+                title: 'Variables & Data Types',
+                explanation: `<p>A <strong>variable</strong> is like a labeled container where you can store information. Python has several data types:</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li><strong>Integers (<code>int</code>):</strong> Whole numbers like 10, -5, 0.</li>
+                    <li><strong>Strings (<code>str</code>):</strong> Text, enclosed in quotes like "Hello".</li>
+                    <li><strong>Booleans (<code>bool</code>):</strong> Can only be <code>True</code> or <code>False</code>.</li>
+                </ul>`,
+                code: `age = 16
+name = "Juan"
+is_student = True
+
+print("Student Name:", name)
+print("Age:", age)`,
+                output: `Student Name: Juan
+Age: 16`
+            },
+            'if-else': {
+                title: 'Control Flow: if/else',
+                explanation: `<p>The <strong>if/else</strong> statement lets your program make decisions. It checks a condition:</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li>If the condition is <strong>true</strong>, the <code>if</code> block runs.</li>
+                    <li>If the condition is <strong>false</strong>, the <code>else</code> block runs.</li>
+                </ul>`,
+                code: `grade = 95
+
+if grade >= 75:
+    print("Result: Passed")
+else:
+    print("Result: Failed")`,
+                output: 'Result: Passed'
+            },
+            'loops': {
+                title: 'Loops: for/while',
+                explanation: `<p>Loops repeat a block of code. There are two main types:</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li>A <strong><code>for</code> loop</strong> repeats for a specific number of times.</li>
+                    <li>A <strong><code>while</code> loop</strong> repeats as long as a condition is true.</li>
+                </ul>`,
+                code: `# For Loop Example
+for number in range(3):
+    print("Repeating task #" + str(number))
+
+# While Loop Example
+count = 0
+while count < 2:
+    print("Condition is still true!")
+    count = count + 1`,
+                output: `Repeating task #0
+Repeating task #1
+Repeating task #2
+Condition is still true!
+Condition is still true!`
+            },
+            'define-call': {
+                title: 'Defining & Calling Functions',
+                explanation: `<p>A <strong>function</strong> is a reusable block of code that performs a specific task. You create it once and can use it many times.</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li>You <strong>define</strong> a function using the <code>def</code> keyword.</li>
+                    <li>You <strong>call</strong> (run) a function by writing its name followed by parentheses <code>()</code>.</li>
+                </ul>`,
+                code: `def show_welcome_message():
+    print("Welcome to the Functions section!")
+
+# Now, let's call the function.
+show_welcome_message()`,
+                output: 'Welcome to the Functions section!'
+            },
+            'parameters-return': {
+                title: 'Parameters & Return Values',
+                explanation: `<p>Functions can be made more powerful by passing them information and getting a result back.</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li>A <strong>parameter</strong> is a variable listed inside a function's parentheses, acting as a placeholder for data.</li>
+                    <li>The <strong><code>return</code></strong> keyword sends a value back from the function.</li>
+                </ul>`,
+                code: `# This function takes two numbers and returns their sum.
+def add_numbers(num1, num2):
+    result = num1 + num2
+    return result
+
+# Call the function and store the returned value.
+sum_value = add_numbers(10, 5)
+print("The calculated sum is:", sum_value)`,
+                output: 'The calculated sum is: 15'
+            },
+            'activity': {
+                title: 'In-Class Activity Review',
+                explanation: `<p>This was the solution to our group challenge. The function <code>is_even</code> takes one <strong>parameter</strong> (a number) and uses an <code>if/else</code> statement with the modulo operator (<code>%</code>) to check if it's even or odd.</p>`,
+                code: `def is_even(number):
+    if number % 2 == 0:
+        print(f"{number} is an even number.")
+    else:
+        print(f"{number} is an odd number.")
+
+# Let's test it with two different numbers.
+is_even(4)
+is_even(7)`,
+                output: `4 is an even number.
+7 is an odd number.`
+            }
+        };
+
+        const conceptNav = document.getElementById('concept-nav');
+        const conceptTitle = document.getElementById('concept-title');
+        const conceptExplanation = document.getElementById('concept-explanation');
+        const codeBlock = document.getElementById('code-block');
+        const runButton = document.getElementById('run-button');
+        const outputBlock = document.getElementById('output-block');
+
+        let currentConcept = 'variables';
+
+        function displayConcept(conceptKey) {
+            const data = conceptData[conceptKey];
+            if (!data) return;
+
+            currentConcept = conceptKey;
+
+            conceptTitle.textContent = data.title;
+            conceptExplanation.innerHTML = data.explanation;
+            codeBlock.textContent = data.code;
+            outputBlock.innerHTML = ''; 
+
+            document.querySelectorAll('.concept-card').forEach(card => {
+                if (card.dataset.concept === conceptKey) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        }
+
+        conceptNav.addEventListener('click', (e) => {
+            if (e.target.matches('.concept-card')) {
+                const conceptKey = e.target.dataset.concept;
+                displayConcept(conceptKey);
+            }
+        });
+
+        runButton.addEventListener('click', () => {
+            const data = conceptData[currentConcept];
+            if (data) {
+                outputBlock.innerHTML = data.output.replace(/\n/g, '<br>');
+            }
+        });
+
+        displayConcept('variables');
+    </script>
+</body>
+</html>
